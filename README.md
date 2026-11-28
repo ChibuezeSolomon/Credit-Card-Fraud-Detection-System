@@ -1,156 +1,190 @@
-# Credit-Card-Fraud-Detection-System
+# Credit Card Fraud Detection System
 
-##  Project Overview
+## Project Overview
 
-This project builds an end-to-end machine learning system to detect fraudulent credit card transactions. The dataset is highly imbalanced, making this a realistic and challenging problem in financial risk modeling.
+This project develops an end-to-end machine learning classification system for detecting fraudulent credit card transactions.
 
-The goal is to accurately identify fraudulent transactions while minimizing false positives to avoid disrupting legitimate customers.
+Credit card fraud detection presents a significant machine learning challenge because fraudulent transactions represent only a very small proportion of total transactions.
 
+The project addresses this class imbalance problem by applying resampling techniques, comparing multiple classification algorithms, optimizing prediction thresholds, and interpreting model predictions using SHAP.
 
-##  Objectives
+The primary objective is to identify fraudulent transactions while maintaining a reasonable balance between fraud detection and false-positive predictions.
 
-* Detect fraudulent transactions in an extremely imbalanced dataset (~0.17% fraud rate)
-* Optimize model performance using **precision-recall trade-offs**
-* Reduce false positives while maintaining high fraud detection
-* Build an interpretable, production-ready ML pipeline
+## Project Objectives
 
+- Detect fraudulent transactions in a highly imbalanced dataset.
+- Address class imbalance using appropriate machine learning techniques.
+- Compare multiple classification algorithms.
+- Optimize model performance through precision-recall trade-offs.
+- Reduce missed fraudulent transactions while controlling false positives.
+- Improve model interpretability using SHAP.
 
-##  Dataset
+## Dataset
 
-* Source: Kaggle – Credit Card Fraud Detection Dataset
-* Transactions: 284,807
-* Fraud Cases: 492 (0.172%)
-* Features:
+**Source:** Kaggle — Credit Card Fraud Detection Dataset.
 
-  * **V1–V28**: PCA-transformed features (confidential)
-  * **Time**: Seconds elapsed between transactions
-  * **Amount**: Transaction value
-  * **Class**: Target variable (1 = Fraud, 0 = Normal)
+The dataset contains European credit card transactions recorded over two days in September 2013.
 
+### Dataset Summary
 
-##  Project Workflow
+| Attribute | Value |
+|---|---:|
+| Total Transactions | 284,807 |
+| Fraudulent Transactions | 492 |
+| Fraud Rate | 0.172% |
+| Normal Transactions | 284,315 |
+
+### Features
+
+- **V1–V28:** PCA-transformed numerical features.
+- **Time:** Seconds elapsed between transactions.
+- **Amount:** Transaction amount.
+- **Class:** Target variable (1 = Fraud, 0 = Normal).
+
+The dataset is highly imbalanced, making accuracy alone an unsuitable measure of model performance.
+
+## Project Workflow
 
 ### 1. Exploratory Data Analysis (EDA)
 
-* Checked class imbalance
-* Analyzed feature distributions
-* Correlation analysis (heatmap)
-
+- Examined the distribution of fraudulent and legitimate transactions.
+- Analysed feature distributions.
+- Investigated correlations between numerical features.
+- Visualised class imbalance using charts.
 
 ### 2. Data Preparation
 
-* Train-test split using stratification
-* No leakage between training and test data
-
+- Performed stratified train-test splitting.
+- Ensured that the test dataset retained the original class distribution.
+- Prepared features for model training.
+- Maintained separation between training and test data to reduce data leakage.
 
 ### 3. Baseline Model
 
-* Logistic Regression with class weighting
-* Identified high recall but extremely low precision
+Logistic Regression with class weighting was implemented as a baseline classification model.
 
+The baseline highlighted the difficulty of identifying fraudulent transactions while maintaining high precision in a severely imbalanced dataset.
 
-### 4. Model Improvements
+### 4. Handling Class Imbalance and Model Development
 
-* Applied **SMOTE** to handle class imbalance
-* Trained:
+SMOTE (Synthetic Minority Over-sampling Technique) was applied to the training data to address class imbalance.
 
-  * Random Forest
-  * XGBoost (final model)
+The following models were evaluated:
 
+- Logistic Regression
+- Random Forest
+- XGBoost
 
-### 5. Threshold Tuning
+### 5. Classification Threshold Optimization
 
-* Evaluated models using threshold = **0.8**
-* Optimized trade-off between:
+The classification threshold was adjusted to **0.8** to investigate the trade-off between fraud detection and false-positive predictions.
 
-  * Fraud detection (Recall)
-  * False positives (Precision)
+Rather than relying exclusively on the default classification threshold, this approach allowed the final model to prioritize high-confidence fraud predictions.
 
+The threshold was evaluated using:
 
-### 6. Evaluation Metrics
+- Precision
+- Recall
+- F1-score
 
-Due to class imbalance, accuracy was not used.
+### 6. Model Evaluation
 
-Key metrics:
+The models were evaluated using metrics suitable for imbalanced classification:
 
-* Precision
-* Recall
-* F1 Score
-* ROC-AUC
-* PR-AUC (Primary metric)
+- **Precision:** Proportion of predicted fraudulent transactions that were actually fraudulent.
+- **Recall:** Proportion of actual fraudulent transactions correctly identified.
+- **F1-score:** Harmonic mean of precision and recall.
+- **ROC-AUC:** Measures the model's ability to distinguish between fraudulent and legitimate transactions.
+- **PR-AUC:** Evaluates the precision-recall trade-off and is particularly useful for highly imbalanced classification problems.
 
+## Model Performance Comparison
 
+The following results were obtained using a classification threshold of 0.8.
 
-##  Model Performance (Threshold = 0.8)
+| Model | Precision | Recall | F1-score | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.24 | 0.89 | 0.38 | 0.97 | 0.71 |
+| Random Forest | 0.95 | 0.79 | 0.86 | 0.97 | 0.88 |
+| XGBoost | 0.91 | 0.82 | 0.86 | 0.98 | 0.8788 |
 
-| Model               | Precision | Recall   | F1 Score | ROC-AUC  | PR-AUC   |
-| ------------------- | --------- | -------- | -------- | -------- | -------- |
-| Logistic Regression | 0.24      | 0.89     | 0.38     | 0.97     | 0.71     |
-| Random Forest       | *0.95*    | 0.79     | 0.86     | 0.97     | 0.88     |
-| XGBoost             | 0.91      | *0.82*   | *0.86*   | *0.98*   | *0.88*   |
+## Final Model Selection
 
+**Selected Model: XGBoost**
 
-##  Final Model Selection
+XGBoost was selected as the final model based on the following results:
 
-**XGBoost (Threshold = 0.8)** was selected as the final model because:
+- Highest ROC-AUC of 0.98.
+- Highest PR-AUC of 0.8788.
+- Recall of 0.82, indicating that approximately 82% of actual fraudulent transactions were detected in the evaluation set.
+- F1-score of 0.86, demonstrating a strong balance between precision and recall.
 
-* Highest **PR-AUC (0.8788)**
-* Better **recall** than Random Forest
-* Strong balance between fraud detection and false positives
+Although Random Forest achieved slightly higher precision, XGBoost provided stronger recall and marginally better overall ranking performance.
 
+The final selection reflects the project's emphasis on detecting fraudulent transactions while maintaining a reasonable level of precision.
 
-##  Business Impact
+## Business Relevance
 
-At the selected threshold:
+Fraud detection systems can help financial institutions:
 
-* High fraud detection rate (~82%)
-* Very low false positives
-* Improved customer experience by reducing unnecessary transaction blocks
+- Identify potentially fraudulent transactions.
+- Reduce exposure to financial losses.
+- Support transaction monitoring and investigation.
+- Balance fraud detection against unnecessary transaction restrictions.
+- Improve the efficiency of fraud investigation teams.
 
-This demonstrates a practical balance between **risk management and user experience**, which is critical in financial systems.
+At the selected threshold, the model achieved 91% precision and 82% recall.
 
+These results indicate that the model identified a substantial proportion of fraudulent transactions while maintaining a relatively high proportion of correct fraud predictions.
 
+Actual operational performance would depend on transaction volume, fraud prevalence, investigation capacity, and the financial cost of false-positive and false-negative decisions.
 
-##  Model Explainability (SHAP)
+## Model Explainability Using SHAP
 
-SHAP (SHapley Additive Explanations) was used to interpret model predictions.
+SHAP (SHapley Additive Explanations) was used to interpret model predictions and investigate the contribution of individual features.
 
-### Key Insights:
+### Key Findings
 
-* Most important features: **V14, V4, V12, V10**
-* Fraud is driven by complex interactions between PCA-transformed features
-* Transaction **Amount** and **Time** have low importance
+The most influential features identified included:
 
-This improves:
+- V14
+- V4
+- V12
+- V10
 
-* Transparency
-* Trust in model decisions
-* Interpretability for stakeholders
+These features are PCA-transformed variables that capture patterns in the original transaction data.
 
+SHAP analysis helped provide insight into how the model used these features when generating fraud predictions.
 
-##  Key Learnings
+### Why Explainability Matters
 
-* Accuracy is misleading in imbalanced datasets
-* PR-AUC is a better metric for fraud detection
-* Threshold tuning is critical for real-world deployment
-* Tree-based models outperform linear models in complex datasets
-* Explainability is essential in financial applications
+Model explainability can support:
 
+- Better understanding of model behaviour.
+- Investigation of influential features.
+- Communication of model predictions to stakeholders.
+- Further assessment of potential model limitations.
 
-##  Tech Stack
+## Key Learnings
 
-* Python
-* Pandas, NumPy
-* Scikit-learn
-* XGBoost
-* Imbalanced-learn (SMOTE)
-* SHAP
-* Matplotlib / Seaborn
+- Accuracy can be misleading when working with highly imbalanced datasets.
+- Precision-recall analysis is important in fraud detection.
+- SMOTE can help address minority-class representation during model training.
+- Classification threshold optimization influences fraud detection and false-positive rates.
+- XGBoost achieved the strongest overall ranking performance among the evaluated models.
+- SHAP provides useful insight into model prediction behaviour.
 
+## Technology Stack
 
-##  Project Structure
+- **Programming:** Python
+- **Data Manipulation:** Pandas, NumPy
+- **Machine Learning:** Scikit-learn, XGBoost
+- **Imbalanced Learning:** Imbalanced-learn (SMOTE)
+- **Explainable AI:** SHAP
+- **Visualisation:** Matplotlib, Seaborn
 
+## Project Structure
 
+```text
 fraud-detection/
 │
 ├── data/
@@ -158,26 +192,32 @@ fraud-detection/
 │   └── fraud_detection.ipynb
 ├── models/
 ├── reports/
-├── README.md
+└── README.md
+```
 
+## Future Improvements
 
+- Advanced hyperparameter optimization using GridSearchCV or Optuna.
+- Cost-sensitive learning.
+- Probability calibration.
+- Temporal feature engineering.
+- Real-time fraud detection API using FastAPI.
+- Model deployment using Docker and cloud infrastructure.
+- Continuous model monitoring and performance evaluation.
 
+## Conclusion
 
-##  Future Improvements
+This project demonstrates the application of machine learning techniques to credit card fraud detection in a highly imbalanced dataset.
 
-* Hyperparameter tuning (GridSearch / Optuna)
-* Real-time fraud detection API (FastAPI)
-* Model deployment (Docker / Cloud)
-* Feature engineering with temporal patterns
+By combining SMOTE, model comparison, threshold optimization, and SHAP explainability, the project developed an XGBoost model that achieved a PR-AUC of 0.8788, ROC-AUC of 0.98, and recall of 0.82.
 
+The findings highlight the importance of selecting appropriate evaluation metrics and balancing fraud detection performance against false-positive predictions.
 
-##  Author
+The resulting model serves as an analytical prototype that could be further validated and developed for practical fraud monitoring applications.
+
+## Author
 
 **Chibueze S. Imediegwu**
+
 Data Scientist | Machine Learning Engineer
 
-
-
-##  If You Found This Useful
-
-Give this repo a star ⭐
